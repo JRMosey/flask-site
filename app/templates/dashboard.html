@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - MyShammah{% endblock %}
+
+{% block content %}
+  <h2>Tableau de bord</h2>
+
+  <div class="cards-grid mb-4">
+    <div class="card stat">
+      <div class="stat-title">Membres</div>
+      <div class="stat-value">{{ membres_count }}</div>
+    </div>
+    <div class="card stat">
+      <div class="stat-title">Activités</div>
+      <div class="stat-value">{{ activites_count }}</div>
+      <div class="stat-sub">Avancement moyen: {{ avg_avancement }}%</div>
+    </div>
+    <div class="card stat">
+      <div class="stat-title">Solde total</div>
+      <div class="stat-value">{{ '%.2f'|format(solde_total or 0) }}</div>
+      <div class="stat-sub">Mois: +{{ '%.2f'|format(mois_entrees or 0) }} / -{{ '%.2f'|format(mois_sorties or 0) }}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Finances — 6 derniers mois</div>
+    <canvas id="miniChart" height="120"></canvas>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const dLabels = {{ d_labels|tojson }};
+    const dEntrees = {{ d_entrees|tojson }};
+    const dSorties = {{ d_sorties|tojson }};
+    const ctx = document.getElementById('miniChart').getContext('2d');
+    new Chart(ctx, {
+      data: {
+        labels: dLabels,
+        datasets: [
+          { type: 'line', label: 'Entrées', data: dEntrees, borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,.15)', tension: .35 },
+          { type: 'line', label: 'Sorties', data: dSorties, borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,.15)', tension: .35 }
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+    });
+  </script>
+{% endblock %}
+

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - MyShammah2</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+ </head>
+<body class="login-page">
+    <a class="login-brand" href="{{ url_for('dashboard') }}">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" onerror="this.style.display='none'">
+    </a>
+    <div class="login-container">
+        <h2>Connexion</h2>
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <label for="username">Nom d'utilisateur</label>
+            {{ form.username }}
+            
+            <label for="password">Mot de passe</label>
+            {{ form.password }}
+            
+            {{ form.submit }}
+        </form>
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+    </div>
+</body>
+</html>

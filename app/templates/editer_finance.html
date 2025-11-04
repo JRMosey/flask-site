@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Éditer la transaction #{{ entree.id }}</h2>
+<form method="POST">
+  {{ form.hidden_tag() }}
+  <div>{{ form.type.label }} {{ form.type(class="form-control") }}</div>
+  <div>{{ form.categorie.label }} {{ form.categorie(class="form-control") }}</div>
+  <div>{{ form.montant.label }} {{ form.montant(class="form-control") }}</div>
+  <div>{{ form.description.label }} {{ form.description(class="form-control") }}</div>
+  <div>{{ form.date.label }} {{ form.date(class="form-control", value=form.date.data.strftime('%Y-%m-%d') if form.date.data else '') }}</div>
+  <div class="mt-3">
+    <button class="btn btn-primary" type="submit">Enregistrer les modifications</button>
+    <a href="{{ url_for('finances') }}" class="btn btn-secondary">Annuler</a>
+  </div>
+  </form>
+{% endblock %}
+

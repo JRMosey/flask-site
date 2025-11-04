@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Historique des finances</h2>
+
+<div class="mb-3">
+  <a href="{{ url_for('ajouter_finance') }}" class="btn btn-success">Ajouter une transaction</a>
+  <a href="{{ url_for('export_finances', type=filtre.type, categorie=filtre.categorie, date_debut=filtre.date_debut, date_fin=filtre.date_fin) }}" class="btn btn-secondary">Exporter CSV</a>
+  <a href="{{ url_for('rapport_finances', type=filtre.type, categorie=filtre.categorie, date_debut=filtre.date_debut, date_fin=filtre.date_fin) }}" class="btn btn-secondary">Rapport imprimable</a>
+</div>
+
+<!-- Graphique mensuel -->
+<div class="mb-4">
+  <canvas id="financesChart" height="120"></canvas>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const labels = {{ chart_labels|default([])|tojson }};
+    const entrees = {{ chart_entrees|default([])|tojson }};
+    const sorties = {{ chart_sorties|default([])|tojson }};
+    const cumul = {{ chart_cumul|default([])|tojson }};
+
+    if (labels.length) {
+      const ctx = document.getElementById('financesChart').getContext('2d');
+      new Chart(ctx, {
+        data: {
+          labels,
+          datasets: [
+            { type: 'bar', label: 'Entrées', backgroundColor: 'rgba(22,163,74,0.6)', borderColor: 'rgba(22,163,74,1)', data: entrees, borderWidth: 1 },
+            { type: 'bar', label: 'Sorties', backgroundColor: 'rgba(220,38,38,0.6)', borderColor: 'rgba(220,38,38,1)', data: sorties, borderWidth: 1 },
+            { type: 'line', label: 'Cumul', borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,.15)', data: cumul, yAxisID: 'y1', tension: .3 }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(15,23,42,.08)' } },
+            y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+    }
+  </script>
+</div>
+
+<form method="GET" class="row g-2 mb-4">
+  <div class="col-auto">
+    <label for="date_debut">Du</label>
+    <input type="date" id="date_debut" name="date_debut" class="form-control" value="{{ filtre.date_debut }}">
+  </div>
+  <div class="col-auto">
+    <label for="date_fin">Au</label>
+    <input type="date" id="date_fin" name="date_fin" class="form-control" value="{{ filtre.date_fin }}">
+  </div>
+  <div class="col-auto">
+    <label for="type">Type</label>
+    <select id="type" name="type" class="form-control">
+      <option value="">Tous</option>
+      <option value="entrǸe" {% if filtre.type=='entrǸe' %}selected{% endif %}>EntrǸe</option>
+      <option value="sortie" {% if filtre.type=='sortie' %}selected{% endif %}>Sortie</option>
+    </select>
+  </div>
+  <div class="col-auto">
+    <label for="categorie">Catégorie</label>
+    <select id="categorie" name="categorie" class="form-control">
+      <option value="">Toutes</option>
+      <option value="dime" {% if filtre.categorie=='dime' %}selected{% endif %}>Dǩme</option>
+      <option value="offrande_ordinaire" {% if filtre.categorie=='offrande_ordinaire' %}selected{% endif %}>Offrande ordinaire</option>
+      <option value="offrande_prophete" {% if filtre.categorie=='offrande_prophete' %}selected{% endif %}>Offrande du proph��te</option>
+      <option value="action_grace" {% if filtre.categorie=='action_grace' %}selected{% endif %}>Action de grǽce</option>
+      <option value="action_grace_speciale" {% if filtre.categorie=='action_grace_speciale' %}selected{% endif %}>Action de grǽce spǸciale</option>
+      <option value="contribution" {% if filtre.categorie=='contribution' %}selected{% endif %}>Contribution ACC</option>
+      <option value="offrande_speciale" {% if filtre.categorie=='offrande_speciale' %}selected{% endif %}>Offrande spǸciale</option>
+      <option value="autre" {% if filtre.categorie=='autre' %}selected{% endif %}>Autres</option>
+    </select>
+  </div>
+  <div class="col-auto align-self-end">
+    <button type="submit" class="btn btn-primary">Filtrer</button>
+    <a href="{{ url_for('finances') }}" class="btn btn-secondary">Réinitialiser</a>
+  </div>
+</form>
+
+<div class="mb-3">
+  <strong>Entrées:</strong> {{ '%.2f'|format(total_entrees or 0) }}
+  &nbsp;|&nbsp;
+  <strong>Sorties:</strong> {{ '%.2f'|format(total_sorties or 0) }}
+  &nbsp;|&nbsp;
+  <strong>Solde:</strong> {{ '%.2f'|format(solde or 0) }}
+</div>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Type</th>
+      <th>Catégorie</th>
+      <th>Montant</th>
+      <th>Description</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for f in finances %}
+    <tr>
+      <td>{{ f.date.strftime('%d/%m/%Y') }}</td>
+      <td>{{ f.type }}</td>
+      <td>{{ f.categorie }}</td>
+      <td>{{ '%.2f'|format(f.montant) }}</td>
+      <td>{{ f.description }}</td>
+      <td>
+        <a href="{{ url_for('editer_finance', id=f.id) }}" class="btn btn-sm btn-outline-primary">Éditer</a>
+        <a href="{{ url_for('supprimer_finance', id=f.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer cette transaction ?');">Supprimer</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

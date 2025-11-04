@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Activités</h2>
+
+<div class="mb-3">
+  <a class="btn btn-success" href="{{ url_for('ajouter_activite') }}">Ajouter une activité</a>
+</div>
+
+<form method="GET" class="row g-2 mb-4">
+  <div class="col-auto">
+    <label for="q">Recherche</label>
+    <input id="q" name="q" class="form-control" value="{{ filtre.q }}" placeholder="Nom ou responsable">
+  </div>
+  <div class="col-auto">
+    <label for="responsable">Responsable</label>
+    <input id="responsable" name="responsable" class="form-control" value="{{ filtre.responsable }}">
+  </div>
+  <div class="col-auto">
+    <label for="date_debut">Du</label>
+    <input type="date" id="date_debut" name="date_debut" class="form-control" value="{{ filtre.date_debut }}">
+  </div>
+  <div class="col-auto">
+    <label for="date_fin">Au</label>
+    <input type="date" id="date_fin" name="date_fin" class="form-control" value="{{ filtre.date_fin }}">
+  </div>
+  <div class="col-auto">
+    <label for="av_min">Avancement min</label>
+    <input type="number" id="av_min" name="av_min" class="form-control" min="0" max="100" value="{{ filtre.av_min }}">
+  </div>
+  <div class="col-auto">
+    <label for="av_max">Avancement max</label>
+    <input type="number" id="av_max" name="av_max" class="form-control" min="0" max="100" value="{{ filtre.av_max }}">
+  </div>
+  <div class="col-auto align-self-end">
+    <button class="btn btn-primary" type="submit">Filtrer</button>
+    <a class="btn btn-secondary" href="{{ url_for('activites') }}">Réinitialiser</a>
+  </div>
+</form>
+
+<div class="mb-3"><strong>Budget total:</strong> {{ '%.2f'|format(budget_total or 0) }}</div>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Affiche</th>
+      <th>Nom</th>
+      <th>Date</th>
+      <th>Responsable</th>
+      <th>Budget</th>
+      <th>Avancement</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in activites %}
+    <tr>
+      <td>{{ a.id }}</td>
+      <td>
+        {% if a.image_path %}
+          <img src="{{ url_for('static', filename=a.image_path) }}" alt="Affiche" class="thumb js-lightbox" />
+        {% else %}
+          -
+        {% endif %}
+      </td>
+      <td>{{ a.nom }}</td>
+      <td>{{ a.date.strftime('%d/%m/%Y') }}</td>
+      <td>{{ a.responsable }}</td>
+      <td>{{ '%.2f'|format(a.budget) }}</td>
+      <td>
+        <div class="progress" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar" style="width: {{ a.avancement }}%">{{ a.avancement }}%</div>
+        </div>
+      </td>
+      <td>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('editer_activite', id=a.id) }}">Éditer</a>
+        <a class="btn btn-sm btn-outline-danger" href="{{ url_for('supprimer_activite', id=a.id) }}" onclick="return confirm('Supprimer cette activité ?');">Supprimer</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if pagination.pages > 1 %}
+<nav class="pagination">
+  {% set prev = pagination.page - 1 %}
+  {% set next = pagination.page + 1 %}
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('activites', q=filtre.q, responsable=filtre.responsable, date_debut=filtre.date_debut, date_fin=filtre.date_fin, av_min=filtre.av_min, av_max=filtre.av_max, page=1, per_page=pagination.per_page) }}">«</a>
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('activites', q=filtre.q, responsable=filtre.responsable, date_debut=filtre.date_debut, date_fin=filtre.date_fin, av_min=filtre.av_min, av_max=filtre.av_max, page=prev if prev>0 else 1, per_page=pagination.per_page) }}">‹</a>
+  <span class="muted" style="padding:6px 8px">Page {{ pagination.page }} / {{ pagination.pages }}</span>
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('activites', q=filtre.q, responsable=filtre.responsable, date_debut=filtre.date_debut, date_fin=filtre.date_fin, av_min=filtre.av_min, av_max=filtre.av_max, page=next if next<=pagination.pages else pagination.pages, per_page=pagination.per_page) }}">›</a>
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('activites', q=filtre.q, responsable=filtre.responsable, date_debut=filtre.date_debut, date_fin=filtre.date_fin, av_min=filtre.av_min, av_max=filtre.av_max, page=pagination.pages, per_page=pagination.per_page) }}">»</a>
+</nav>
+{% endif %}
+
+<div id="lightbox" class="lightbox-backdrop" style="display:none">
+  <img id="lightbox-img" class="lightbox-img" alt="Affiche" />
+  <button class="lightbox-close" onclick="hideLightbox()">×</button>
+  <div class="lightbox-bg" onclick="hideLightbox()"></div>
+  <script>
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    function showLightbox(src){ lbImg.src = src; lb.style.display='block'; }
+    function hideLightbox(){ lb.style.display='none'; lbImg.src=''; }
+    document.querySelectorAll('.js-lightbox').forEach(el=>{
+      el.addEventListener('click', e=>{ showLightbox(e.target.src); });
+    });
+  </script>
+</div>
+{% endblock %}
+

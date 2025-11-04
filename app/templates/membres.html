@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Liste des Membres</h2>
+
+<div class="mb-3">
+  <a href="{{ url_for('add_member') }}" class="btn btn-primary">Ajouter un Membre</a>
+  </div>
+
+<form method="GET" class="row g-2 mb-4">
+  <div class="col-auto">
+    <label for="q">Recherche</label>
+    <input id="q" name="q" class="form-control" value="{{ pagination.q }}" placeholder="Nom, prénom, adresse, rôle">
+  </div>
+  <div class="col-auto align-self-end">
+    <button class="btn btn-secondary" type="submit">Rechercher</button>
+    <a class="btn btn-secondary" href="{{ url_for('membres') }}">Réinitialiser</a>
+  </div>
+</form>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nom</th>
+      <th>Prénom</th>
+      <th>Date de Naissance</th>
+      <th>Adresse</th>
+      <th>Date d'Adhésion</th>
+      <th>Rôle</th>
+      <th>Commentaires</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for member in members %}
+    <tr>
+      <td>{{ member.id }}</td>
+      <td>{{ member.nom }}</td>
+      <td>{{ member.prenom }}</td>
+      <td>{{ member.date_naissance }}</td>
+      <td>{{ member.adresse }}</td>
+      <td>{{ member.date_adhesion }}</td>
+      <td>{{ member.role }}</td>
+      <td>{{ member.commentaires }}</td>
+      <td>
+        <a href="{{ url_for('delete_member', id=member.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer ce membre ?');">Supprimer</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% set p = pagination %}
+{% if p.pages > 1 %}
+<nav class="pagination">
+  {% set prev = p.page - 1 %}
+  {% set next = p.page + 1 %}
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('membres', q=p.q, page=1, per_page=p.per_page) }}">«</a>
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('membres', q=p.q, page=prev if prev>0 else 1, per_page=p.per_page) }}">‹</a>
+  <span class="muted" style="padding:6px 8px">Page {{ p.page }} / {{ p.pages }}</span>
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('membres', q=p.q, page=next if next<=p.pages else p.pages, per_page=p.per_page) }}">›</a>
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('membres', q=p.q, page=p.pages, per_page=p.per_page) }}">»</a>
+</nav>
+{% endif %}
+{% endblock %}
+

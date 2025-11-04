@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Ajouter une activité</h2>
+<form method="POST" enctype="multipart/form-data">
+  {{ form.hidden_tag() }}
+  <div>{{ form.nom.label }} {{ form.nom(class="form-control") }}</div>
+  <div>{{ form.date.label }} {{ form.date(class="form-control") }}</div>
+  <div>{{ form.responsable.label }} {{ form.responsable(class="form-control") }}</div>
+  <div>{{ form.budget.label }} {{ form.budget(class="form-control") }}</div>
+  <div>{{ form.avancement.label }} {{ form.avancement(class="form-control") }}</div>
+  <div>{{ form.image.label }} {{ form.image(class="form-control") }}</div>
+  <div>{{ form.commentaires.label }} {{ form.commentaires(class="form-control") }}</div>
+  <div class="mt-3">{{ form.submit(class="btn btn-primary") }}</div>
+  </form>
+{% endblock %}

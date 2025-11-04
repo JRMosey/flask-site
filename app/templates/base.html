@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MyShammah{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ page_class }}">
+    <nav class="navbar">
+        <ul>
+            <li class="brand">
+                <a href="{{ url_for('dashboard') }}">
+                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" onerror="this.style.display='none'">
+                    <span class="brand-name">Church Tech Admin</span>
+                </a>
+            </li>
+            <li><a class="{{ 'active' if request.endpoint in ['dashboard'] else '' }}" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li><a class="{{ 'active' if request.endpoint in ['membres','add_member'] else '' }}" href="{{ url_for('membres') }}">Membres</a></li>
+            <li><a class="{{ 'active' if request.endpoint in ['finances','ajouter_finance','editer_finance'] else '' }}" href="{{ url_for('finances') }}">Finances</a></li>
+            <li><a class="{{ 'active' if request.endpoint in ['activites','ajouter_activite','editer_activite'] else '' }}" href="{{ url_for('activites') }}">Activités</a></li>
+            <li><a href="{{ url_for('logout') }}" class="logout-btn">Déconnexion</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Ajouter un Membre</h2>
+<form method="POST">
+
+    <label>Prénom :</label>
+    <input type="text" name="prenom" required>
+
+    <label>Nom :</label>
+    <input type="text" name="nom" required>
+
+    <label>Date de Naissance :</label>
+    <input type="date" name="date_naissance" required>
+
+    <label>Adresse :</label>
+    <input type="text" name="adresse" required>
+
+    <label>Date d'Adhésion :</label>
+    <input type="date" name="date_adhesion" required>
+    <label for="role">Rôle :</label>
+    <input type="text" name="role">
+    
+    <label for="commentaires">Commentaires :</label>
+    <textarea name="commentaires"></textarea>
+    
+    
+    <input type="submit" value="Ajouter">
+</form>
+{% endblock %}

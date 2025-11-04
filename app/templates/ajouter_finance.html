@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Ajouter une transaction financière</h2>
+<form method="POST">
+  {{ form.hidden_tag() }}
+  <div>{{ form.type.label }} {{ form.type(class="form-control") }}</div>
+  <div>{{ form.categorie.label }} {{ form.categorie(class="form-control") }}</div>
+  <div>{{ form.montant.label }} {{ form.montant(class="form-control") }}</div>
+  <div>{{ form.description.label }} {{ form.description(class="form-control") }}</div>
+  <div>{{ form.date.label }} {{ form.date(class="form-control", value=form.date.data.strftime('%Y-%m-%d') if form.date.data else '') }}</div>
+  <div>{{ form.submit(class="btn btn-primary mt-3") }}</div>
+</form>
+{% endblock %}
